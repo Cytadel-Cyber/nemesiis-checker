@@ -9,6 +9,49 @@ For what the checker is and its limits, see `README.md`.
 requests to each and tells you whether the host is exposed to NemesIIS
 (CVE-2026-142748).
 
+## Impact of the vulnerability
+
+Why a `VULNERABLE` result matters.
+
+![NemesIIS attack chain: from one web request to server takeover](attack-chain.png)
+
+NemesIIS is rated **CVSS 9.8, Critical**. An attacker needs no account, no
+user interaction and only one web request.
+
+**What an attacker gains**
+
+- **Code running on the server,** as the account the web application runs
+  under.
+- **Everything that application can reach:** its source code, configuration
+  files, stored passwords and keys, and the databases behind it.
+- **A foothold that lasts.** A web shell lets them come back after the first
+  request.
+- **A route inwards.** The web server becomes a starting point for moving into
+  the internal network, which is how incidents of this kind turn into data
+  theft and ransomware.
+
+**Who is affected**
+
+- Any site or application built on classic ASP.NET (WebForms, MVC 5 and
+  earlier, Web API 2, `.asmx` and `.svc` services) on .NET Framework under IIS.
+- ASP.NET Core and .NET 5 or later are not affected.
+- Windows Server 2012 and 2012 R2 are reported as affected and have no
+  Microsoft fix.
+
+**How urgent it is** (as of 9 December 2026)
+
+- Microsoft rates exploitation as "More Likely".
+- No attacks in the wild and no credible public exploit had been reported.
+- Around a million internet-facing servers advertise classic ASP.NET in their
+  response headers. That is a count of servers running it, not of vulnerable
+  ones.
+
+**The fix**
+
+Install the December 2026 .NET Framework security update, then restart IIS.
+The restart matters: running sites keep the old code loaded until they are
+restarted.
+
 ## Before you start
 
 - **Authorisation.** Only run it against hosts you own or are authorised to test.
@@ -150,6 +193,11 @@ grep ',VULNERABLE,' results/nemesiis.csv | cut -d, -f1
 | Everything is `NOT AFFECTED` | A WAF or CDN is answering for the servers | Test the origin addresses if they are in scope |
 | `No such file or directory` when saving | The folder in `-o` does not exist | Create it first with `mkdir -p` |
 | `refused path` error | The built-in safety guard blocked a request | This should never happen with an unmodified script. Do not remove the guard. |
+
+## Further reading
+
+Microsoft's advisory and the main research write-ups are listed under
+"References" in `README.md`.
 
 ## Before you rely on a result
 

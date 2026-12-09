@@ -4,12 +4,96 @@ A safe, remote checker for **CVE-2026-142748 ("NemesIIS")**.
 
 **Author:** Manit Sahib, [Cytadel - Offensive Assurance](https://cytadel.co.uk)
 
+![The checker running in a terminal, showing a VULNERABLE verdict](cytadel-nemesiis-checker.png)
+
 ## What is NemesIIS?
 
 NemesIIS is a critical flaw in classic ASP.NET, the web framework that runs on
 .NET Framework inside Microsoft IIS. It lets an attacker run code on the server
 with a single web request and no login. Microsoft released a fix on
 8 December 2026. ASP.NET Core is not affected.
+
+## Impact of the vulnerability
+
+![NemesIIS attack chain: from one web request to server takeover](attack-chain.png)
+
+NemesIIS is rated **CVSS 9.8, Critical**. An attacker needs no account, no
+user interaction and only one web request.
+
+**What an attacker gains**
+
+- **Code running on the server,** as the account the web application runs
+  under.
+- **Everything that application can reach:** its source code, configuration
+  files, stored passwords and keys, and the databases behind it.
+- **A foothold that lasts.** A web shell lets them come back after the first
+  request.
+- **A route inwards.** The web server becomes a starting point for moving into
+  the internal network, which is how incidents of this kind turn into data
+  theft and ransomware.
+
+**Who is affected**
+
+- Any site or application built on classic ASP.NET (WebForms, MVC 5 and
+  earlier, Web API 2, `.asmx` and `.svc` services) on .NET Framework under IIS.
+- ASP.NET Core and .NET 5 or later are not affected.
+- Windows Server 2012 and 2012 R2 are reported as affected and have no
+  Microsoft fix.
+
+**How urgent it is** (as of 9 December 2026)
+
+- Microsoft rates exploitation as "More Likely".
+- No attacks in the wild and no credible public exploit had been reported.
+- Around a million internet-facing servers advertise classic ASP.NET in their
+  response headers. That is a count of servers running it, not of vulnerable
+  ones.
+
+**The fix**
+
+Install the December 2026 .NET Framework security update, then restart IIS.
+The restart matters: running sites keep the old code loaded until they are
+restarted.
+
+## Affected versions and assets
+
+**Affected assets**
+
+Any internet-facing or internal web server running **classic ASP.NET on .NET
+Framework under IIS**. That covers:
+
+- WebForms sites (`.aspx` pages)
+- ASP.NET MVC 5 and earlier
+- Web API 2
+- Web services (`.asmx`, `.svc`) and handlers (`.ashx`, `.axd`)
+
+**Vulnerable versions**
+
+A server is vulnerable if its `System.Web.dll` file version is below the fixed
+build for its .NET Framework version:
+
+| .NET Framework | Vulnerable below | Notes |
+|---|---|---|
+| 4.8.1 | `4.8.9366.0` | `4.8.10011.0` on Windows 11 26H2 |
+| 4.8 | `4.8.4813.0` | |
+| 4.6.2 to 4.7.2 | `4.7.4152.0` | |
+| 3.5 | `2.0.50727.9192` | `2.0.50727.9077` on Server 2019 and Windows 10 1809; `2.0.50727.8990` on Server 2016 and Windows 10 1607 |
+| Older than 4.6.2 | All builds | Out of support, no fix |
+
+These fixed builds came from secondary reporting and are **not yet verified**
+against Microsoft's advisory. Treat the advisory as the authority.
+
+**Windows releases with no fix**
+
+| Windows | IIS version | Status |
+|---|---|---|
+| Server 2012 | 8.0 | Reported as affected, no Microsoft fix |
+| Server 2012 R2 | 8.5 | Reported as affected, no Microsoft fix |
+| Server 2008 R2 and older | 7.5 and below | Out of support, no fix |
+
+**Not affected**
+
+- ASP.NET Core
+- .NET 5 and later
 
 ## What does the checker do?
 
@@ -108,14 +192,41 @@ the attack. Only run it against hosts you own or are authorised to test.
   have invalid ones.
 - Tested against local mock servers and one real IIS host so far.
 
+## References
+
+Official
+
+- [Microsoft Security Response Center: CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748)
+- [Microsoft: upgrade guidance and Azure WAF mitigations](https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359)
+- [NVD: CVE-2026-142748](https://nvd.nist.gov/vuln/detail/CVE-2026-142748)
+- [CVE.org record](https://www.cve.org/CVERecord?id=CVE-2026-142748)
+- [NCSC-NL advisory NCSC-2026-0544](https://advisories.ncsc.nl/advisory?id=NCSC-2026-0544)
+- [CISA Known Exploited Vulnerabilities catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (check here for confirmed exploitation)
+
+Research and analysis
+
+- [Searchlight Cyber: NemesIIS](https://www.slcyber.io/research/nemesiis) (the team that found and reported the flaw)
+- [watchTowr: NemesIIS analysis](https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/) and [FAQ](https://watchtowr.com/intelligence/nemesiis-microsoft-iis-cve-2026-142748-faq/)
+- [Akamai: unauthenticated RCE in NemesIIS](https://www.akamai.com/blog/security-research/cve-2026-142748-unauthenticated-rce-nemesiis)
+- [eSentire security advisory](https://www.esentire.com/security-advisories/nemesiis-critical-net-framework-vulnerability-cve-2026-142748)
+
+Detection
+
+- [Corelight: Zeek and Suricata detections](https://github.com/corelight/cve-2026-142748)
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `check_nemesiis.py` | The checker. A single file, standard library only. |
 | `USAGE.md` | Step-by-step guide, options and troubleshooting. |
+| `attack-chain.png` | The attack chain diagram shown above. |
+| `cytadel-nemesiis-checker.png` | The screenshot shown above. |
 | `README.md` | This page. |
 
 ## Author
 
-Manit Sahib, Cytadel - Offensive Assurance, [cytadel.co.uk](https://cytadel.co.uk)
+Manit Sahib, Cytadel - Offensive Assurance
+
+- Company: [cytadel.co.uk](https://cytadel.co.uk)
+- Personal site: [manitsahib.com](https://manitsahib.com)

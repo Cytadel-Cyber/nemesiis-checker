@@ -1,0 +1,7 @@
+__pycache__/
+results/
+*.csv
+*.json
+targets*.txt
+.DS_Store
+*.svg
