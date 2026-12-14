@@ -213,6 +213,7 @@ Research and analysis
 Detection
 
 - [Corelight: Zeek and Suricata detections](https://github.com/corelight/cve-2026-142748)
+- [CrowdSec: WAF rule (virtual patch)](https://app.crowdsec.net/hub/author/crowdsecurity/waf-rules/vpatch-CVE-2026-142748)
 
 ## Files
 
